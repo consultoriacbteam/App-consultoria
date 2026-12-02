@@ -1,0 +1,13 @@
+import Link from "next/link";
+import { db } from "@/server/db/client";
+import { Communication } from "./communication";
+import { CancelCadenceForm, StartCadenceForm } from "./cadence-controls";
+const labels: Record<string, string> = { PENDING: "Pendente", COMPLETED: "Concluída", CANCELED: "Cancelada", ACTIVE: "Ativa", FINISHED: "Finalizada" };
+export async function ProfileProductivity({ businessId, businessName, opportunityId, name, phone, restricted, active }: { businessId: string; businessName: string; opportunityId: string; name: string; phone: string | null; restricted: boolean; active: boolean }) {
+  const [templates, offers] = await Promise.all([
+    db.messageTemplate.findMany({ where: { businessId, archivedAt: null }, orderBy: { title: "asc" } }),
+    db.offer.findMany({ where: { opportunityId, opportunity: { businessId } }, include: { cadence: { include: { tasks: { orderBy: { cadenceDay: "asc" } } } } }, orderBy: { createdAt: "desc" } }),
+  ]);
+  const format = (d: Date) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" }).format(d);
+  return <section className="panel"><div className="panel-heading"><h2>Follow-ups e comunicação</h2><Link className="text-link" href="/tarefas">Central de tarefas</Link></div>{active && <Communication opportunityId={opportunityId} name={name} phone={phone} business={businessName} templates={templates} restricted={restricted} />}{offers.length === 0 && <p className="muted">Ao registrar uma oferta apresentada, os lembretes de D+2, D+5 e D+7 serão gerados automaticamente. D+14 é opcional.</p>}{offers.map((offer, index) => <details className="cadence-detail" key={offer.id} open={index === 0}><summary>{offer.planName} · {format(offer.presentedAt)} {offer.cadence ? `· ${labels[offer.cadence.status]}` : "· sem cadência"}</summary><ol className="cadence-list"><li><strong>D0 · Apresentação da oferta</strong><span>{format(offer.presentedAt)} · Registrada</span></li>{offer.cadence?.tasks.map(task => <li key={task.id}><strong>D+{task.cadenceDay} · {task.title}</strong><span>{format(task.dueAt)} · {labels[task.status]}</span>{task.result && <p>{task.result}</p>}</li>)}</ol>{offer.cadence && <p className="footnote">{offer.cadence.includeDay14 ? "D+14 habilitado pelo profissional." : "D+14 não habilitado."}{offer.cadence.stopReason && ` Motivo: ${offer.cadence.stopReason}`}</p>}{index === 0 && active && !restricted && !offer.cadence && <StartCadenceForm offerId={offer.id} />}{offer.cadence?.status === "ACTIVE" && active && <CancelCadenceForm cadenceId={offer.cadence.id} />}</details>)}</section>;
+}

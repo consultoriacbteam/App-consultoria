@@ -88,6 +88,8 @@ model Business {
   auditEvents      AuditEvent[]
   contacts         Contact[]
   opportunities    Opportunity[]
+  messageTemplates MessageTemplate[]
+  routineChecks    RoutineCheck[]
 }
 
 enum MemberRole {
@@ -255,6 +257,7 @@ model Opportunity {
   events      CommercialEvent[]
   movements   StageHistory[]
   offers      Offer[]
+  cadences    Cadence[]
   @@index([businessId, status, stageId])
   @@index([contactId, createdAt])
 }
@@ -268,8 +271,18 @@ model CommercialTask {
   completedAt   DateTime?
   canceledAt    DateTime?
   createdAt     DateTime @default(now())
+  kind          String @default("MANUAL")
+  version       Int @default(1)
+  requestId     String? @unique
+  cadenceId     String?
+  cadenceDay    Int?
+  templateId    String?
+  result        String?
+  cadence       Cadence? @relation(fields: [cadenceId], references: [id], onDelete: Restrict)
+  template      MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
   opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
   @@index([opportunityId, status, dueAt])
+  @@unique([cadenceId, cadenceDay])
 }
 
 model CommercialEvent {
@@ -311,5 +324,48 @@ model Offer {
   createdAt     DateTime @default(now())
   opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
   plan          Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  cadence       Cadence?
   @@index([opportunityId, presentedAt])
+}
+
+model Cadence {
+  id            String @id @default(uuid())
+  opportunityId String
+  offerId       String @unique
+  status        String @default("ACTIVE")
+  includeDay14  Boolean @default(false)
+  stopReason    String?
+  createdAt     DateTime @default(now())
+  stoppedAt     DateTime?
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  offer         Offer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  tasks         CommercialTask[]
+  @@index([opportunityId, status])
+}
+
+model MessageTemplate {
+  id         String @id @default(uuid())
+  businessId String
+  category   String
+  title      String
+  body       String
+  seedKey    String?
+  archivedAt DateTime?
+  version    Int @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  tasks      CommercialTask[]
+  @@unique([businessId, seedKey])
+  @@index([businessId, category, archivedAt])
+}
+
+model RoutineCheck {
+  id         String @id @default(uuid())
+  businessId String
+  code       String
+  day        DateTime @db.Date
+  completedAt DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@unique([businessId, code, day])
 }

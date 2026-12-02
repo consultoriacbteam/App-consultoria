@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/server/db/client";
 import type { Prisma } from "@/generated/prisma/client";
 import { type LeadInput, type EventInput, normalizePhone, moneyToCents, parseLocalDate } from "./validation";
+import { generateCadence, reconcileCadence, stopCadences } from "@/modules/productivity/cadence";
 
 type Actor = { businessId: string; userId: string };
 type Tx = Prisma.TransactionClient;
@@ -75,8 +76,9 @@ export async function saveLead(actor: Actor, data: LeadInput) {
       await move(tx, actor, current, stage);
       const next = current.tasks[0];
       if (!next || next.title !== data.nextAction || next.dueAt.getTime() !== data.nextAt.getTime()) {
-        if (next) await tx.commercialTask.update({ where: { id: next.id }, data: { status: "CANCELED", canceledAt: new Date() } });
-        await tx.commercialTask.create({ data: { opportunityId: current.id, title: data.nextAction, dueAt: data.nextAt } });
+        if (next) {
+          await tx.commercialTask.update({ where: { id: next.id }, data: { title: data.nextAction, dueAt: data.nextAt, version: { increment: 1 } } });
+        } else await tx.commercialTask.create({ data: { opportunityId: current.id, title: data.nextAction, dueAt: data.nextAt } });
         await event(tx, current.id, actor, "task.changed", `Próxima ação definida: ${data.nextAction}.`);
       }
       opportunityId = current.id;
@@ -97,7 +99,8 @@ export async function saveLead(actor: Actor, data: LeadInput) {
       const presentedAt = parseLocalDate(data.presentedAt)!;
       const valueCents = moneyToCents(data.value);
       if (!latest || latest.planId !== plan.id || latest.valueCents !== valueCents || latest.presentedAt.getTime() !== presentedAt.getTime()) {
-        await tx.offer.create({ data: { opportunityId, planId: plan.id, planName: plan.name, valueCents, presentedAt } });
+        const offer = await tx.offer.create({ data: { opportunityId, planId: plan.id, planName: plan.name, valueCents, presentedAt } });
+        await generateCadence(tx, actor, offer, data.includeDay14);
         await event(tx, opportunityId, actor, "offer.presented", `Apresentação registrada: ${plan.name}.`);
       }
     }
@@ -121,8 +124,10 @@ export async function changeStage(actor: Actor, id: string, stageId: string, ver
 
 export async function addEvent(actor: Actor, data: EventInput) {
   return db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM "Opportunity" WHERE id=${data.opportunityId} AND "businessId"=${actor.businessId} FOR NO KEY UPDATE`;
     const opportunity = await owned(tx, actor, data.opportunityId);
     if (opportunity.contact.archivedAt) throw new CommercialError("Restaure o lead antes de registrar uma interação.");
+    if (opportunity.contact.doNotContact && data.kind === "interaction" && data.direction === "outbound") throw new CommercialError("Este contato pediu para não receber mensagens. Registre apenas respostas recebidas ou observações.");
     const existing = await tx.commercialEvent.findUnique({ where: { requestId: data.requestId } });
     if (existing) {
       if (existing.opportunityId !== opportunity.id) throw new CommercialError("Solicitação inválida.");
@@ -149,6 +154,7 @@ export async function changeStatus(actor: Actor, id: string, version: number, ac
       if (action === "lose" && (reason.trim().length < 2 || opportunity.status !== "OPEN")) throw new CommercialError("Informe o motivo da perda de uma oportunidade aberta.");
       if (action === "archive" && opportunity.contact.archivedAt) throw new CommercialError("Este lead já está arquivado.");
       await tx.opportunity.update({ where: { id }, data: { status: action === "lose" ? "LOST" : "ARCHIVED", closedAt: new Date(), ...(action === "lose" ? { lossReason: reason.trim() } : {}) } });
+      await stopCadences(tx, id, action === "lose" ? reason.trim() : "Lead arquivado.");
       await tx.commercialTask.updateMany({ where: { opportunityId: id, status: "PENDING" }, data: { status: "CANCELED", canceledAt: new Date() } });
       await tx.contact.update({ where: { id: opportunity.contactId }, data: { ...(action === "archive" ? { archivedAt: new Date() } : {}), ...(doNotContact ? { doNotContact: true } : {}) } });
       await event(tx, id, actor, action === "lose" ? "opportunity.lost" : "lead.archived", action === "lose" ? `Oportunidade perdida: ${reason.trim()}.${doNotContact ? " Contato comercial não autorizado." : ""}` : "Lead arquivado. Tarefas pendentes canceladas; histórico preservado.");
@@ -163,8 +169,10 @@ export async function completeNextAction(actor: Actor, id: string, version: numb
     if (opportunity.status !== "OPEN" || !opportunity.tasks.length) throw new CommercialError("Não há próxima ação pendente nesta oportunidade aberta.");
     await claim(tx, actor, id, version);
     const task = opportunity.tasks[0];
-    await tx.commercialTask.update({ where: { id: task.id }, data: { status: "COMPLETED", completedAt: new Date() } });
+    await tx.commercialTask.update({ where: { id: task.id }, data: { status: "COMPLETED", completedAt: new Date(), result: description, version: { increment: 1 } } });
     await tx.commercialTask.create({ data: { opportunityId: id, title: nextAction, dueAt: nextAt } });
+    await tx.commercialEvent.create({ data: { opportunityId: id, actorId: actor.userId, requestId: randomUUID(), kind: "interaction", channel: "Outro", direction: "outbound", description: `Resultado da atividade ${task.title}: ${description}` } });
+    await reconcileCadence(tx, task.cadenceId);
     await event(tx, id, actor, "task.completed", `Ação concluída: ${task.title}. Resultado: ${description}. Próxima ação: ${nextAction}.`);
     await audit(tx, actor, id, "task.completed");
   });

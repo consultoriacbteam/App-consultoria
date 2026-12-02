@@ -44,5 +44,13 @@ try {
     assert(html.includes("Não deseja contratar neste momento"));
     assert(html.includes("Prefere conversar no fim da tarde"));
   }
-  console.log("Persistência confirmada: novo processo da aplicação autenticou a conta existente e recuperou o negócio salvo no PostgreSQL.");
+  const tasks = await fetch(`${origin}/tarefas?view=done`, { headers: { Cookie: cookie } });
+  assert.equal(tasks.status, 200);
+  const taskHtml = await tasks.text();
+  assert(taskHtml.includes("Dúvidas esclarecidas"));
+  assert(taskHtml.includes("Desmarcar Responder e qualificar leads"));
+  const library = await fetch(`${origin}/mensagens?archived=yes`, { headers: { Cookie: cookie } });
+  assert.equal(library.status, 200);
+  assert((await library.text()).includes("Meu modelo de teste"));
+  console.log("Persistência confirmada: novo processo autenticou a conta e recuperou negócio, histórico comercial, tarefas concluídas, rotina diária e modelos arquivados do PostgreSQL.");
 } finally { app.kill(); }

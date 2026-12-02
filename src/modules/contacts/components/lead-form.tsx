@@ -40,6 +40,7 @@ export function LeadForm({ catalogs, initial, ownerName }: { catalogs: Choices; 
       <label>Plano apresentado<select name="planId" defaultValue={initial.planId || ""} onChange={e => { const plan = catalogs.plans.find(p => p.id === e.target.value); if (plan && !value) setValue((plan.priceCents / 100).toFixed(2).replace(".", ",")); }}><option value="">Ainda não apresentado</option>{catalogs.plans.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <label>Valor da oportunidade (R$)<input name="value" value={value} onChange={e => setValue(e.target.value)} inputMode="decimal" placeholder="0,00" maxLength={30} /></label>
       <label>Data da apresentação<input name="presentedAt" type="datetime-local" defaultValue={initial.presentedAt} /><small>Preencha junto com o plano para registrar uma oferta apresentada.</small></label>
+      <label className="checkbox-label"><input type="checkbox" name="includeDay14" /> Considero apropriado incluir a reabertura D+14 nesta nova apresentação.</label>
       <label>Objeções identificadas<textarea name="objections" defaultValue={initial.objections} maxLength={2000} rows={2} /></label>
     </div><label className="field-spacing">Observações comerciais<textarea name="observations" defaultValue={initial.observations} maxLength={4000} rows={3} /></label><p className="footnote">Registre apenas informações comerciais necessárias, sem dados clínicos.</p></details>
     <Feedback state={state} />

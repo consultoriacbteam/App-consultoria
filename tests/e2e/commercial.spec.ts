@@ -38,7 +38,8 @@ test("gestão comercial: cadastro, filtros, histórico, Kanban e ciclo seguro", 
     const row = (await sql.query('SELECT o.*, c."phoneNormalized" FROM "Opportunity" o JOIN "Contact" c ON c.id=o."contactId"')).rows[0];
     expect(row.phoneNormalized).toBe("5585999991234");
     expect(row.valueCents).toBe(27500);
-    expect((await sql.query('SELECT COUNT(*)::int AS count FROM "CommercialTask" WHERE status=\'PENDING\'')).rows[0].count).toBe(1);
+    // The initial manual action is preserved; the presented offer now adds follow-ups.
+    expect((await sql.query('SELECT COUNT(*)::int AS count FROM "CommercialTask" WHERE status=\'PENDING\' AND kind=\'MANUAL\'')).rows[0].count).toBe(1);
     // Even direct DB updates cannot violate the next-action invariant.
     await expect(sql.query('UPDATE "CommercialTask" SET status=\'COMPLETED\' WHERE "opportunityId"=$1', [row.id])).rejects.toMatchObject({ code: "23514" });
 
@@ -110,7 +111,8 @@ test("gestão comercial: cadastro, filtros, histórico, Kanban e ciclo seguro", 
     await page.getByLabel("Nova próxima ação", { exact: true }).fill("Agendar diagnóstico");
     await page.getByLabel("Prazo da nova ação", { exact: true }).fill(localInput(new Date(Date.now() + 2 * 86400000)));
     await page.getByRole("button", { name: "Concluir e agendar" }).click();
-    await expect(page.locator(".next-action-panel h3")).toHaveText("Agendar diagnóstico");
+    await expect(page.locator(".timeline")).toContainText("Agendar diagnóstico");
+    expect((await sql.query('SELECT COUNT(*)::int AS count FROM "CommercialTask" WHERE "opportunityId"=$1 AND title=$2 AND status=\'PENDING\'', [row.id, "Agendar diagnóstico"])).rows[0].count).toBe(1);
     expect((await sql.query('SELECT COUNT(*)::int AS count FROM "CommercialTask" WHERE "opportunityId"=$1 AND status=\'COMPLETED\'', [row.id])).rows[0].count).toBe(1);
 
     await page.getByText("Encerrar ou arquivar oportunidade", { exact: true }).click();

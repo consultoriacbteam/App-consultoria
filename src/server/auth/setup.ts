@@ -3,6 +3,7 @@ import { hashPassword } from "better-auth/crypto";
 import { db } from "@/server/db/client";
 import { setupSchema } from "@/modules/settings/validation";
 import { initialPlans, initialChannels, initialStages, initialOptions, initialTargets } from "@/modules/settings/defaults";
+import { initialMessages } from "@/modules/productivity/defaults";
 
 export function validSetupToken(token: string, expected = process.env.SETUP_TOKEN) {
   if (!expected || expected.length < 32) return false;
@@ -31,6 +32,7 @@ export async function createOwner(input: unknown) {
       plans: { create: initialPlans }, channels: { create: initialChannels },
       stages: { create: initialStages }, options: { create: initialOptions },
       targets: { create: initialTargets },
+      messageTemplates: { create: initialMessages },
     } });
     await tx.auditEvent.create({ data: {
       businessId: business.id, actorId: userId, action: "business.created",

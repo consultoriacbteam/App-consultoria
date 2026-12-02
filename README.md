@@ -1,6 +1,8 @@
 # Consultoria CRM
 
-Aplicação comercial para uma consultoria online de treinamento. Implementação organizada por fases. A entrega atual inclui **Fundação e Gestão comercial (fases 1 e 2)**. Produtividade completa, vendas/clientes e indicadores avançados continuam nas fases seguintes.
+Aplicação comercial para uma consultoria online de treinamento. Implementação organizada por fases. A entrega atual inclui **Fundação, Gestão comercial e Produtividade (fases 1 a 3)**. Vendas/clientes e indicadores avançados continuam nas fases seguintes.
+
+A Fase 3 foi aprovada. O checkpoint de fechamento está em [docs/CHECKPOINT-FASE-3.md](docs/CHECKPOINT-FASE-3.md). A Fase 4 aguarda autorização para início.
 
 ## Stack
 
@@ -81,6 +83,7 @@ npm run build
 npm run test:e2e
 npm run test:restart
 npm run test:commercial
+npm run test:productivity
 ```
 
 Os testes de navegador utilizam banco isolado `crm_e2e`, no mesmo PostgreSQL local, e nunca devem apontar para o banco operacional. Leia `tests/e2e` e a configuração antes de executá-los em outro ambiente.
@@ -101,4 +104,4 @@ Exportação CSV, rotinas de backup/restauração verificadas, integrações e a
 
 ## Evolução
 
-Consulte `docs/FASES.md`, `docs/FASE-2.md` e `docs/requisitos-originais.txt`. O CRM completo só será considerado entregue após as seis fases e os critérios de aceitação do prompt.
+Consulte `docs/FASES.md`, `docs/FASE-2.md`, `docs/FASE-3.md` e `docs/requisitos-originais.txt`. O CRM completo só será considerado entregue após as seis fases e os critérios de aceitação do prompt.

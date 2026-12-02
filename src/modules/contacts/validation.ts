@@ -50,6 +50,7 @@ export const leadSchema = z.object({
   observations: text(4000), objections: text(), planId: text(40), presentedAt: text(30),
   nextAction: z.string().trim().min(2, "Defina a próxima ação.").max(240), nextAt: dateTime,
   acknowledgeDuplicates: z.string().optional().transform(v => v === "on"),
+  includeDay14: z.string().optional().transform(v => v === "on"),
 }).superRefine((data, ctx) => {
   if (Boolean(data.planId) !== Boolean(data.presentedAt) || data.presentedAt && !parseLocalDate(data.presentedAt)) ctx.addIssue({ code: "custom", path: ["presentedAt"], message: "Para registrar uma apresentação, informe o plano e a data válidos." });
   if (data.enteredAt > new Date()) ctx.addIssue({ code: "custom", path: ["enteredAt"], message: "A entrada não pode estar no futuro." });

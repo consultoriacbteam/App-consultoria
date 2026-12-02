@@ -1,0 +1,29 @@
+"use client";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { ActionForm, Feedback } from "@/modules/contacts/components/action-form";
+import { localInput, type ActionState } from "@/modules/contacts/validation";
+import { saveTaskAction, taskCommandAction } from "@/app/(crm)/tarefas/actions";
+import { taskKinds } from "../defaults";
+import type { MessageChoice } from "./communication";
+type OpportunityChoice = { id: string; name: string };
+export type TaskData = { id: string; opportunityId: string; title: string; dueAt: string; kind: string; version: number; templateId: string | null; cadenceId: string | null };
+export function TaskEditDialog({ task, opportunities, templates }: { task?: TaskData; opportunities: OpportunityChoice[]; templates: MessageChoice[] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [key, setKey] = useState(0);
+  return <><button className="button secondary" onClick={() => { setKey(n => n + 1); dialog.current?.showModal(); }}>{task ? "Editar / reagendar" : "+ Nova tarefa"}</button><dialog className="crm-dialog" ref={dialog} aria-label={task ? "Editar tarefa" : "Nova tarefa"}><div className="dialog-heading"><h2>{task ? "Editar ou reagendar tarefa" : "Nova tarefa"}</h2><button className="icon-button" aria-label="Fechar tarefa" onClick={() => dialog.current?.close()}><X size={20} /></button></div><TaskEditForm key={key} task={task} opportunities={opportunities} templates={templates} /></dialog></>;
+}
+function TaskEditForm({ task, opportunities, templates }: { task?: TaskData; opportunities: OpportunityChoice[]; templates: MessageChoice[] }) {
+  const [state, action, pending] = useActionState(saveTaskAction, { error: "" } as ActionState);
+  const [requestId, setRequestId] = useState("");
+  useEffect(() => setRequestId(crypto.randomUUID()), []);
+  return <ActionForm action={action}><input type="hidden" name="requestId" value={requestId} /><input type="hidden" name="taskId" value={task?.id || ""} /><input type="hidden" name="version" value={task?.version || 1} />
+    {task ? <input type="hidden" name="opportunityId" value={task.opportunityId} /> : <label>Lead<select name="opportunityId" aria-label="Lead da tarefa" required defaultValue=""><option value="" disabled>Selecione um lead ativo</option>{opportunities.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
+    <label>Descrição da atividade<input name="title" defaultValue={task?.title} required minLength={2} maxLength={240} /></label><label>Tipo de tarefa<select name="kind" aria-label="Tipo de tarefa" defaultValue={task?.kind || "MANUAL"}>{Object.entries(taskKinds).map(([key, label]) => <option key={key} value={key} disabled={Boolean(task?.cadenceId) && key !== "FOLLOW_UP"}>{label}</option>)}</select></label><label>Data e horário previstos<input type="datetime-local" name="dueAt" defaultValue={task ? localInput(task.dueAt) : ""} required /></label><label>Mensagem associada<select name="templateId" aria-label="Mensagem associada" defaultValue={task?.templateId || ""}><option value="">Sem modelo associado</option>{templates.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}</select></label><Feedback state={state} /><button className="button primary" disabled={pending || !requestId || Boolean(state.success)}>{pending ? "Salvando…" : "Salvar tarefa"}</button><p className="footnote">Horário de Fortaleza. Reagendar esta atividade não altera os outros prazos da cadência.</p></ActionForm>;
+}
+export function TaskFinishForm({ task, otherTasks }: { task: TaskData; otherTasks: { id: string; title: string; dueAt: string }[] }) {
+  const [state, action, pending] = useActionState(taskCommandAction, { error: "" } as ActionState);
+  const [command, setCommand] = useState("complete");
+  const [nextId, setNextId] = useState("");
+  return <details className="task-completion"><summary>Concluir ou cancelar tarefa</summary><ActionForm action={action}><input type="hidden" name="taskId" value={task.id} /><input type="hidden" name="version" value={task.version} /><label>Ação<select aria-label="Ação da tarefa" name="command" value={command} onChange={e => setCommand(e.target.value)}><option value="complete">Concluir e registrar resultado</option><option value="cancel">Cancelar tarefa</option></select></label><label>{command === "complete" ? "Resultado da interação" : "Motivo do cancelamento"}<textarea name="result" required minLength={2} maxLength={4000} rows={2} /></label><div className={command === "complete" ? "form-stack" : "hidden-fields"}><label>Canal da interação<select name="channel" aria-label="Canal da interação">{["WhatsApp", "Instagram", "E-mail", "Ligação", "Outro"].map(c => <option key={c}>{c}</option>)}</select></label><label>Resposta recebida (opcional)<textarea name="response" maxLength={4000} rows={2} /></label><label className="checkbox-label"><input type="checkbox" name="awaitingReply" /> Ainda aguardo uma resposta.</label></div><label>Próxima ação<select name="nextTaskId" aria-label="Escolher próxima ação" value={nextId} onChange={e => setNextId(e.target.value)}><option value="">Definir uma nova ação</option>{otherTasks.map(t => <option key={t.id} value={t.id}>{t.title} · {localInput(t.dueAt).replace("T", " ")}</option>)}</select></label><div className={nextId ? "hidden-fields" : "form-stack"}><label>Descrição da próxima ação<input name="nextAction" maxLength={240} required={command === "complete" && !nextId || command === "cancel" && !otherTasks.length} /></label><label>Prazo da próxima ação<input type="datetime-local" name="nextAt" required={command === "complete" && !nextId || command === "cancel" && !otherTasks.length} /></label></div><Feedback state={state} /><button className="button primary" disabled={pending || Boolean(state.success)}>{pending ? "Salvando…" : "Confirmar tarefa"}</button></ActionForm></details>;
+}

@@ -12,6 +12,7 @@ export default defineConfig({
   projects: [
     { name: "foundation", testMatch: /foundation\.spec\.ts/ },
     { name: "commercial", testMatch: /commercial\.spec\.ts/, dependencies: ["foundation"] },
+    { name: "productivity", testMatch: /productivity\.spec\.ts/, dependencies: ["commercial"] },
   ],
   use: {
     actionTimeout: 15_000,
