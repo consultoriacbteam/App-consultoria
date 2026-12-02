@@ -1,0 +1,349 @@
+# IMPLEMENTAÇÃO — FASE 4: VENDAS, CLIENTES, ONBOARDING E RETENÇÃO
+
+A Fase 3 — Produtividade está concluída, testada e versionada.
+
+Agora implemente a Fase 4 do CRM, respeitando integralmente a arquitetura, as regras de negócio e os módulos já existentes.
+
+## DIRETRIZ PRINCIPAL
+
+Não recrie funcionalidades existentes.
+
+Antes de implementar, examine o banco de dados, os módulos comerciais, as tarefas, as oportunidades e o histórico.
+
+Reutilize entidades, componentes e serviços existentes sempre que possível.
+
+O objetivo é construir uma gestão completa da jornada do cliente, desde a confirmação da contratação até a renovação.
+
+## 1. GESTÃO DE VENDAS
+
+Criar um módulo de vendas com registro completo das contratações.
+
+Campos:
+
+- Cliente.
+- Oportunidade de origem.
+- Plano contratado.
+- Valor contratado.
+- Data da contratação.
+- Data de início.
+- Data de encerramento.
+- Forma de pagamento.
+- Situação do pagamento.
+- Origem comercial.
+- Observações.
+
+Planos iniciais:
+
+- Mensal: R$ 275,00.
+- Trimestral: R$ 500,00.
+
+Os planos e preços devem ser editáveis nas configurações.
+
+Preservar o preço histórico da contratação, mesmo que o preço do plano seja alterado posteriormente.
+
+Permitir visualizar todas as vendas, pesquisar, filtrar e acessar o histórico individual.
+
+## 2. CONVERSÃO DE LEADS EM CLIENTES
+
+Implementar o fluxo de conversão de uma oportunidade ganha.
+
+Ao confirmar uma contratação:
+
+1. Validar a oportunidade.
+2. Registrar a venda.
+3. Criar ou vincular o cadastro do cliente.
+4. Preservar o cadastro original do lead.
+5. Preservar todas as interações comerciais.
+6. Preservar as propostas e movimentações do pipeline.
+7. Encerrar a negociação comercial como ganha.
+8. Criar o contrato.
+9. Iniciar o onboarding.
+10. Criar os registros necessários para acompanhar a vigência.
+
+A operação deverá ser transacional.
+
+Não permitir clientes duplicados para o mesmo contato.
+
+Não permitir confirmar a mesma venda duas vezes por repetição de operação.
+
+A conversão deve exigir confirmação explícita do profissional.
+
+## 3. CONTROLE DE CONTRATOS
+
+Criar uma área para acompanhar os contratos.
+
+Cada contrato deverá apresentar:
+
+- Cliente.
+- Plano.
+- Valor histórico.
+- Data de contratação.
+- Início da vigência.
+- Encerramento da vigência.
+- Situação contratual.
+- Contrato anterior, quando for renovação.
+- Próxima data de renovação.
+
+Implementar os estados:
+
+- Aguardando início.
+- Vigente.
+- Próximo do vencimento.
+- Encerrado.
+- Cancelado.
+
+A duração dos planos deverá respeitar os meses de calendário.
+
+Permitir ajustar as datas antes da confirmação da contratação.
+
+Nunca sobrescrever contratos anteriores durante uma renovação.
+
+Cada renovação deverá criar um novo contrato vinculado ao anterior.
+
+## 4. CONTROLE DE PAGAMENTOS
+
+Criar uma estrutura independente para registrar os recebimentos.
+
+Campos:
+
+- Contrato relacionado.
+- Valor previsto.
+- Valor recebido.
+- Data do recebimento.
+- Forma de pagamento.
+- Status.
+- Observações.
+
+Permitir:
+
+- Registrar pagamento.
+- Registrar pagamento parcial.
+- Registrar múltiplos recebimentos.
+- Registrar estorno.
+- Consultar histórico financeiro.
+
+Status:
+
+- Pendente.
+- Parcialmente pago.
+- Pago.
+- Parcialmente estornado.
+- Estornado.
+
+IMPORTANTE:
+
+O valor contratado não pode ser confundido com o valor recebido.
+
+Uma venda de R$ 500,00 com apenas R$ 250,00 recebidos deve apresentar:
+
+Valor contratado: R$ 500,00.
+
+Valor recebido: R$ 250,00.
+
+Saldo pendente: R$ 250,00.
+
+Não implementar integração bancária, cobrança automática ou processamento de pagamentos.
+
+## 5. ONBOARDING DE CLIENTES
+
+Criar uma área de onboarding para cada nova cliente.
+
+Implementar checklist com as seguintes etapas:
+
+1. Registrar contratação.
+2. Confirmar pagamento ou registrar a situação financeira.
+3. Enviar mensagem de boas-vindas.
+4. Coletar informações necessárias.
+5. Explicar o funcionamento da consultoria.
+6. Organizar o início do acompanhamento.
+7. Registrar datas importantes.
+
+Permitir:
+
+- Marcar tarefas como concluídas.
+- Visualizar o progresso percentual.
+- Registrar observações.
+- Visualizar pendências.
+- Consultar a data de conclusão de cada etapa.
+
+O onboarding deve estar vinculado ao contrato correspondente.
+
+Não presumir que o pagamento integral seja obrigatório para iniciar o onboarding: a situação financeira deverá ser registrada separadamente e respeitar as condições comerciais definidas pelo profissional.
+
+## 6. GESTÃO DE CLIENTES
+
+Criar uma área exclusiva de clientes.
+
+Cada perfil deverá apresentar:
+
+- Dados cadastrais.
+- Histórico comercial.
+- Contratos.
+- Vendas.
+- Pagamentos.
+- Onboarding.
+- Renovações.
+- Observações.
+- Histórico de relacionamento.
+
+Criar filtros para:
+
+- Clientes ativos.
+- Onboarding pendente.
+- Próximos do vencimento.
+- Contratos encerrados.
+- Cancelamentos.
+
+Permitir pesquisar por nome e telefone.
+
+Não duplicar clientes que possuam mais de um contrato.
+
+## 7. RETENÇÃO E RENOVAÇÃO
+
+Criar um módulo de acompanhamento de vencimentos.
+
+Permitir configurar a antecedência dos lembretes de renovação.
+
+Quando uma cliente estiver próxima do vencimento:
+
+- Gerar lembrete.
+- Criar tarefa vinculada à cliente.
+- Exibir contrato relacionado.
+- Exibir data de encerramento.
+- Permitir registrar o contato realizado.
+- Permitir registrar o resultado da conversa.
+
+Ao confirmar uma renovação:
+
+1. Criar novo contrato.
+2. Vincular ao contrato anterior.
+3. Preservar o histórico.
+4. Atualizar a vigência.
+5. Registrar o novo valor contratado.
+6. Atualizar o acompanhamento da cliente.
+
+Evitar duplicação de lembretes.
+
+Não realizar mensagens automáticas.
+
+## 8. OBJEÇÕES E MOTIVOS DE PERDA
+
+Verifique primeiro se já existem estruturas implementadas na Fase 2.
+
+Se existirem, reutilize-as.
+
+Caso contrário, implementar:
+
+- Categorias de objeções.
+- Registro da objeção.
+- Resposta apresentada.
+- Resultado da negociação.
+- Motivos de perda.
+
+Categorias iniciais:
+
+- Financeira.
+- Falta de confiança.
+- Falta de clareza.
+- Falta de prioridade.
+- Momento inadequado.
+- Outros.
+
+Permitir visualizar o histórico no perfil da oportunidade.
+
+## 9. INTEGRAÇÃO COM O PIPELINE E AS TAREFAS
+
+Integrar as novas funcionalidades aos módulos já existentes.
+
+Quando uma oportunidade for ganha:
+
+- Atualizar o resultado comercial.
+- Interromper follow-ups incompatíveis.
+- Preservar o histórico.
+- Criar o cliente e o contrato.
+- Gerar onboarding.
+
+Quando uma oportunidade for perdida:
+
+- Exigir motivo.
+- Interromper tarefas comerciais pendentes.
+- Preservar o histórico.
+
+As tarefas de onboarding e renovação deverão continuar funcionando independentemente do encerramento do funil comercial.
+
+## 10. INTERFACE
+
+Criar interfaces para:
+
+- Lista de clientes.
+- Perfil individual da cliente.
+- Lista de vendas.
+- Detalhes da venda.
+- Gestão de contratos.
+- Controle de pagamentos.
+- Checklist de onboarding.
+- Central de renovações.
+
+Manter a identidade visual existente.
+
+Não redesenhar desnecessariamente o dashboard.
+
+Priorizar navegação simples, poucos cliques e excelente experiência em desktop e celular.
+
+## 11. SEGURANÇA E INTEGRIDADE
+
+- Utilizar transações nas operações críticas.
+- Não apagar histórico comercial.
+- Não duplicar clientes ou vendas.
+- Preservar valores históricos.
+- Registrar alterações relevantes.
+- Proteger dados financeiros.
+- Implementar validações no servidor.
+- Garantir persistência.
+- Criar migrações aditivas.
+- Fazer backup antes de alterações estruturais relevantes.
+
+Não inserir dados fictícios no banco operacional.
+
+## 12. TESTES OBRIGATÓRIOS
+
+Testar:
+
+1. Confirmação de uma venda.
+2. Conversão de lead em cliente.
+3. Preservação do histórico.
+4. Prevenção de duplicidade.
+5. Criação de contrato.
+6. Cálculo da vigência.
+7. Registro de pagamento integral.
+8. Registro de pagamento parcial.
+9. Registro de estorno.
+10. Atualização da situação financeira.
+11. Checklist de onboarding.
+12. Progresso percentual.
+13. Geração de lembrete de renovação.
+14. Criação de novo contrato na renovação.
+15. Preservação do contrato anterior.
+16. Cancelamento.
+17. Integração com tarefas.
+18. Restrição de acesso.
+19. Persistência após reiniciar a aplicação.
+20. Responsividade em desktop e celular.
+
+Executar os testes em banco separado, sem contaminar os dados operacionais.
+
+## 13. CONCLUSÃO
+
+Ao terminar:
+
+- Atualizar README.
+- Criar documentação FASE-4.md.
+- Apresentar funcionalidades implementadas.
+- Apresentar alterações no banco.
+- Apresentar testes e resultados.
+- Informar limitações.
+- Não criar commit sem apresentar primeiro o resultado para revisão.
+
+Não avançar para a Fase 5 sem autorização.
+
+**OBJETIVO FINAL:** transformar o CRM em um sistema capaz de controlar todo o relacionamento comercial e administrativo com as clientes, desde a primeira oportunidade até as contratações, pagamentos, acompanhamento de entrada e renovações.

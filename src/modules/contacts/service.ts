@@ -28,7 +28,7 @@ async function claim(tx: Tx, actor: Actor, id: string, version: number) {
 async function stageAllowed(tx: Tx, actor: Actor, id: string) {
   const stage = await tx.pipelineStage.findFirst({ where: { id, businessId: actor.businessId, active: true } });
   if (!stage) throw new CommercialError("Selecione uma etapa válida.");
-  if (["onboarding", "retention"].includes(stage.code)) throw new CommercialError("Esta etapa exige uma venda confirmada. Conversão e clientes serão disponibilizados na Fase 4.");
+  if (["onboarding", "retention"].includes(stage.code)) throw new CommercialError("Esta etapa exige uma venda confirmada. Confirme a contratação pelo módulo de vendas.");
   return stage;
 }
 async function move(tx: Tx, actor: Actor, opportunity: Awaited<ReturnType<typeof owned>>, stage: { id: string; name: string }) {
@@ -141,9 +141,10 @@ export async function addEvent(actor: Actor, data: EventInput) {
 export async function changeStatus(actor: Actor, id: string, version: number, action: "lose" | "archive" | "reopen", reason: string, nextAction: string, nextAt: Date | null, doNotContact: boolean) {
   return db.$transaction(async tx => {
     const opportunity = await owned(tx, actor, id);
+    if (opportunity.status === "WON") throw new CommercialError("Gerencie cancelamento e renovação pelo contrato da cliente.");
     await claim(tx, actor, id, version);
     if (action === "reopen") {
-      if (opportunity.status === "OPEN" || opportunity.status === "WON") throw new CommercialError("Esta oportunidade não pode ser reaberta.");
+      if (opportunity.status === "OPEN") throw new CommercialError("Esta oportunidade não pode ser reaberta.");
       if (opportunity.contact.doNotContact) throw new CommercialError("Este contato pediu para não ser contatado. A restrição impede a reabertura comercial.");
       if (!nextAt || nextAction.trim().length < 2) throw new CommercialError("Informe a próxima ação e seu prazo para reabrir.");
       await tx.contact.update({ where: { id: opportunity.contactId }, data: { archivedAt: null } });

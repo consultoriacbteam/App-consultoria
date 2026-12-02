@@ -1,9 +1,13 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db/client";
 import { dayWindow } from "./rules";
+export function pendingTaskScope(businessId: string): Prisma.CommercialTaskWhereInput {
+  return { status: "PENDING", OR: [{ contractId: null, opportunity: { businessId, status: "OPEN", contact: { archivedAt: null, doNotContact: false } } }, { contract: { canceledAt: null, client: { businessId } }, OR: [{ kind: "ONBOARDING" }, { kind: "RENEWAL", contract: { renewal: null, client: { contact: { archivedAt: null, doNotContact: false } } } }] }] };
+}
 export async function productivitySummary(businessId: string, now = new Date()) {
   const { start, end } = dayWindow(now);
   const active = { businessId, status: "OPEN" as const, contact: { archivedAt: null, doNotContact: false } };
-  const pending = { status: "PENDING" as const, opportunity: active };
+  const pending = pendingTaskScope(businessId);
   const [today, completed, totalPending, overdue, followups, withoutAction, open] = await Promise.all([
     db.commercialTask.count({ where: { opportunity: { businessId }, status: { not: "CANCELED" }, dueAt: { gte: start, lt: end } } }),
     db.commercialTask.count({ where: { opportunity: { businessId }, status: "COMPLETED", completedAt: { gte: start, lt: end } } }),

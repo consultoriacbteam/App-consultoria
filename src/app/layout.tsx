@@ -1,3 +1,4 @@
+import "./clients.css";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./commercial.css";

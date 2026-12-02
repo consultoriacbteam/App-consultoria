@@ -4,7 +4,7 @@ import { normalizePhone, parseLocalDate } from "./validation";
 
 export const commercialInclude = {
   contact: { include: { channel: true, objective: true } }, stage: true,
-  tasks: { where: { status: "PENDING" as const }, orderBy: { dueAt: "asc" as const } },
+  tasks: { where: { status: "PENDING" as const, contractId: null }, orderBy: { dueAt: "asc" as const } },
   events: { where: { kind: "interaction" }, orderBy: { occurredAt: "desc" as const }, take: 1 },
   offers: { orderBy: { createdAt: "desc" as const }, take: 1 },
 } satisfies Prisma.OpportunityInclude;

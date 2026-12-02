@@ -2,7 +2,7 @@
 
 O prompt principal foi preservado em `docs/requisitos-originais.txt`.
 
-Status em 02/12/2026: Fases 1, 2 e 3 concluídas e aprovadas. Fechamento da Fase 3 documentado em `CHECKPOINT-FASE-3.md`. Fase 4 não iniciada, aguardando autorização.
+Status em 02/12/2026: Fases 1 a 4 concluídas e aprovadas. Fechamento e referência do commit da Fase 4 em `CHECKPOINT-FASE-4.md`; implementação em `FASE-4.md`. Fase 5 não iniciada, aguardando o prompt correspondente do responsável pelo projeto.
 
 ## Fase 1 — Fundação
 
@@ -27,6 +27,14 @@ Oito cards e sete gráficos do dashboard, central de atenção e todos os dez in
 ## Fase 6 — Finalização
 
 Configurações completas (planos, entregáveis, metas, canais, etapas, modelos, objeções, motivos, antecedências e preferências), CSV, arquivamento/exclusão segura, privacidade, backups/restauração, acessibilidade, responsividade, testes integrados e documentação. Segurança e validação acompanham todas as fases.
+
+### Critérios adicionais obrigatórios para a Fase 6
+
+- **Restauração de backup em ambiente isolado:** restaurar uma cópia em instância/diretório separados do banco operacional, com versão compatível do PostgreSQL. Conferir inicialização, migrações, integridade referencial, autenticação e recuperação de contratos, pagamentos, tarefas e histórico. Registrar procedimento, duração, evidências e limitações; proteger a cópia restaurada e impedir disparos externos. Comparação de hashes não substitui esse ensaio. Nunca restaurar sobre o banco operacional durante o teste.
+- **Validação em aparelho móvel físico:** testar navegação, formulários, teclado, datas, diálogos, rolagem, cópia de mensagens e abertura manual do WhatsApp em aparelho real. Exercitar contratação, pagamento, onboarding e renovação no ambiente de testes; registrar aparelho, sistema, navegador e resultados. Não enviar mensagens reais de teste. O viewport emulado atual não substitui essa validação.
+- **Preparação para publicação segura:** definir hospedagem e banco independente, HTTPS, URLs e cookies de sessão, gestão de segredos fora do Git, acesso mínimo ao banco, configuração de recuperação de acesso, backups automatizados com restauração validada, migrações e rollback, logs sem dados sensíveis e monitoramento. Separar produção de testes e impedir provisionamento público indevido. Preparar checklist de implantação e operação; a publicação efetiva depende de autorização explícita.
+
+Esses itens permanecem planejados, não executados no fechamento da Fase 4.
 
 ## Limites permanentes
 

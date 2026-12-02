@@ -17,6 +17,7 @@
     "test:restart": "tsx scripts/verify-restart.ts",
     "test:commercial": "tsx scripts/verify-commercial.ts",
     "test:productivity": "tsx scripts/verify-productivity.ts",
+    "test:clients": "tsx scripts/verify-clients.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "postinstall": "prisma generate"

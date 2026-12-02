@@ -90,6 +90,8 @@ model Business {
   opportunities    Opportunity[]
   messageTemplates MessageTemplate[]
   routineChecks    RoutineCheck[]
+  renewalDays      Int @default(7)
+  clients          Client[]
 }
 
 enum MemberRole {
@@ -118,6 +120,8 @@ model Plan {
   updatedAt      DateTime @updatedAt
   business       Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
   offers         Offer[]
+  contracts      Contract[]
+  version        Int @default(1)
   @@unique([businessId, code])
 }
 
@@ -228,6 +232,7 @@ model Contact {
   channel          AcquisitionChannel @relation(fields: [channelId], references: [id], onDelete: Restrict)
   objective        CatalogOption? @relation(fields: [objectiveId], references: [id], onDelete: Restrict)
   opportunities    Opportunity[]
+  client           Client?
   @@index([businessId, enteredAt])
   @@index([businessId, phoneNormalized])
   @@index([businessId, email])
@@ -258,6 +263,8 @@ model Opportunity {
   movements   StageHistory[]
   offers      Offer[]
   cadences    Cadence[]
+  contracts   Contract[]
+  sale        Sale?
   @@index([businessId, status, stageId])
   @@index([contactId, createdAt])
 }
@@ -278,11 +285,16 @@ model CommercialTask {
   cadenceDay    Int?
   templateId    String?
   result        String?
+  contractId    String?
+  lifecycleCode String?
+  notes         String?
+  contract      Contract? @relation(fields: [contractId], references: [id], onDelete: Restrict)
   cadence       Cadence? @relation(fields: [cadenceId], references: [id], onDelete: Restrict)
   template      MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
   opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
   @@index([opportunityId, status, dueAt])
   @@unique([cadenceId, cadenceDay])
+  @@unique([contractId, lifecycleCode])
 }
 
 model CommercialEvent {
@@ -295,6 +307,9 @@ model CommercialEvent {
   channel       String?
   direction     String?
   awaitingReply Boolean @default(false)
+  category      String?
+  response      String?
+  outcome       String?
   occurredAt    DateTime @default(now())
   createdAt     DateTime @default(now())
   opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
@@ -368,4 +383,70 @@ model RoutineCheck {
   completedAt DateTime @default(now())
   business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
   @@unique([businessId, code, day])
+}
+
+model Client {
+  id String @id @default(uuid())
+  businessId String
+  contactId String @unique
+  createdAt DateTime @default(now())
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  contracts Contract[]
+  @@index([businessId, createdAt])
+}
+
+model Contract {
+  id String @id @default(uuid())
+  clientId String
+  opportunityId String
+  planId String
+  planName String
+  durationMonths Int
+  valueCents Int
+  contractedAt DateTime
+  startsAt DateTime
+  endsAt DateTime
+  paymentMethod String
+  originName String
+  notes String?
+  canceledAt DateTime?
+  cancelReason String?
+  previousId String? @unique
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  client Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  previous Contract? @relation("Renewal", fields: [previousId], references: [id], onDelete: Restrict)
+  renewal Contract? @relation("Renewal")
+  sale Sale?
+  payments Payment[]
+  tasks CommercialTask[]
+  @@index([clientId, endsAt])
+}
+
+model Sale {
+  id String @id @default(uuid())
+  requestId String @unique
+  opportunityId String? @unique
+  contractId String @unique
+  createdAt DateTime @default(now())
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+}
+
+model Payment {
+  id String @id @default(uuid())
+  contractId String
+  requestId String @unique
+  kind String
+  amountCents Int
+  receivedAt DateTime
+  method String
+  notes String?
+  actorId String
+  createdAt DateTime @default(now())
+  contract Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+  @@index([contractId, receivedAt])
 }
