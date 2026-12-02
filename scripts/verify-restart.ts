@@ -1,0 +1,48 @@
+import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { Client } from "pg";
+import assert from "node:assert/strict";
+
+const { databaseUrl } = JSON.parse(readFileSync(".local/e2e.json", "utf8"));
+const url = new URL(databaseUrl);
+assert.equal(url.hostname, "127.0.0.1");
+assert.equal(url.pathname, "/crm_e2e");
+const sql = new Client({ connectionString: databaseUrl });
+await sql.connect();
+await sql.query('DELETE FROM "RateLimit"');
+assert.equal((await sql.query('SELECT name FROM "Business"')).rows[0].name, "Consultoria Atualizada");
+const commercial = (await sql.query('SELECT id FROM "Contact" WHERE name=$1', ["Marina Teste Atualizada"])).rows[0];
+await sql.end();
+const origin = "http://localhost:3101";
+const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3101"], {
+  env: { ...process.env, DATABASE_URL: databaseUrl, APP_URL: origin, BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(48).toString("hex") },
+  stdio: "ignore",
+});
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try { ready = (await fetch(`${origin}/api/health`)).ok; } catch { /* startup */ }
+    if (ready) break;
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  assert(ready, "O servidor reiniciado precisa responder.");
+  const login = await fetch(`${origin}/api/auth/sign-in/email`, {
+    method: "POST", headers: { "Content-Type": "application/json", Origin: origin },
+    body: JSON.stringify({ email: "foundation-test@example.invalid", password: "Only-for-isolated-tests-2026!" }),
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.getSetCookie().map(item => item.split(";")[0]).join("; ");
+  const page = await fetch(`${origin}/configuracoes`, { headers: { Cookie: cookie }, redirect: "manual" });
+  assert.equal(page.status, 200);
+  assert((await page.text()).includes("Consultoria Atualizada"));
+  if (commercial) {
+    const profile = await fetch(`${origin}/leads/${commercial.id}`, { headers: { Cookie: cookie } });
+    assert.equal(profile.status, 200);
+    const html = await profile.text();
+    assert(html.includes("Marina Teste Atualizada"));
+    assert(html.includes("Não deseja contratar neste momento"));
+    assert(html.includes("Prefere conversar no fim da tarde"));
+  }
+  console.log("Persistência confirmada: novo processo da aplicação autenticou a conta existente e recuperou o negócio salvo no PostgreSQL.");
+} finally { app.kill(); }

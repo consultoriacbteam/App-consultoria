@@ -1,0 +1,872 @@
+# PROMPT — DESENVOLVIMENTO DE CRM COMERCIAL PARA CONSULTORIA ONLINE
+
+## 1. PAPEL E OBJETIVO
+
+Atue como um engenheiro de software Full Stack Sênior, especialista em desenvolvimento de sistemas CRM, arquitetura de aplicações, UX/UI e automação de processos comerciais.
+
+Sua missão é desenvolver um CRM completo, funcional e profissional para gerenciar a operação comercial de uma consultoria online de treinamento físico.
+
+O sistema será utilizado inicialmente por um único profissional, que concentra as atividades de marketing, atendimento comercial, qualificação de leads, vendas e acompanhamento dos clientes.
+
+O objetivo não é criar apenas um cadastro de contatos, mas um sistema de gestão comercial que permita:
+
+- Organizar todos os leads em um único lugar.
+- Visualizar o funil comercial.
+- Registrar o histórico de conversas e interações.
+- Controlar oportunidades e negociações.
+- Gerenciar follow-ups e tarefas pendentes.
+- Acompanhar vendas e faturamento.
+- Gerenciar onboarding e renovações.
+- Monitorar indicadores comerciais.
+- Identificar gargalos e oportunidades de melhoria.
+
+**Princípio fundamental:** o CRM deve facilitar a operação comercial, economizar tempo e garantir que nenhuma oportunidade seja esquecida.
+
+Não desenvolva um sistema excessivamente complexo. Priorize simplicidade operacional, clareza visual, rapidez de utilização e confiabilidade dos dados.
+
+---
+
+## 2. CONTEXTO DO NEGÓCIO
+
+Considere as seguintes informações como parâmetros iniciais do sistema.
+
+**Modelo de negócio:**
+- Serviço: consultoria online de treinamento.
+- Operação comercial: profissional independente.
+- Principal canal atual: indicações.
+- Outros canais: Instagram e prospecção ativa.
+
+**Situação comercial atual:**
+- Menos de 15 leads mensais.
+- Entre 0 e 2 vendas mensais.
+- Dependência significativa de indicações.
+- O próprio profissional executa todas as etapas comerciais.
+
+**Público-alvo principal:**
+
+Mulheres de 25 a 40 anos que desejam melhorar a composição corporal, reduzir gordura, desenvolver massa muscular, especialmente glúteos e pernas, ganhar força e conquistar um corpo mais forte e definido.
+
+O CRM deve permitir registrar os objetivos individuais de cada lead, sem limitar o atendimento exclusivamente a esse perfil.
+
+**Planos comerciais iniciais:**
+- Mensal: R$ 275,00.
+- Trimestral: R$ 500,00.
+
+Os valores devem ser editáveis nas configurações do sistema.
+
+Os entregáveis da consultoria também deverão ser configuráveis, sem inventar serviços ou benefícios que não tenham sido cadastrados pelo proprietário.
+
+---
+
+# 3. ARQUITETURA E IDENTIDADE DO SISTEMA
+
+Desenvolva uma aplicação web responsiva, com excelente experiência de utilização em computadores, tablets e smartphones.
+
+Antes de implementar:
+
+1. Analise o ambiente e o repositório existente.
+2. Identifique tecnologias, dependências e estrutura atual.
+3. Reaproveite a arquitetura existente sempre que possível.
+4. Defina a arquitetura necessária para garantir persistência e segurança dos dados.
+5. Implemente o sistema, não apenas uma demonstração visual.
+
+Se não houver projeto existente, escolha uma stack moderna, estável e adequada para um CRM de pequeno porte.
+
+**Requisitos técnicos:**
+- Banco de dados persistente.
+- Operações CRUD completas.
+- Componentes reutilizáveis.
+- Organização modular do código.
+- Validação de formulários.
+- Tratamento de erros.
+- Autenticação e proteção dos dados.
+- Possibilidade de exportação dos dados.
+- Estrutura preparada para futuras integrações.
+
+Não utilize dados fictícios como se fossem registros reais.
+
+A interface deverá estar integralmente em português brasileiro, utilizando:
+- Moeda: BRL (R$).
+- Datas: DD/MM/AAAA.
+- Formatação numérica brasileira.
+- Fuso horário: America/Fortaleza.
+
+**Identidade visual:**
+
+Desenvolva uma interface com estética SaaS profissional, minimalista e sofisticada.
+
+Referências de experiência:
+- Linear.
+- Notion.
+- HubSpot CRM.
+- Pipedrive.
+
+Diretrizes:
+- Layout limpo e organizado.
+- Fundo predominantemente claro.
+- Tipografia moderna e legível.
+- Hierarquia visual bem definida.
+- Cards discretos.
+- Ícones consistentes.
+- Espaçamentos equilibrados.
+- Cores utilizadas para comunicar status e prioridade.
+- Gráficos objetivos e de fácil interpretação.
+
+Evite excesso de elementos decorativos, gradientes desnecessários e informações disputando atenção.
+
+---
+
+# 4. ESTRUTURA PRINCIPAL DO CRM
+
+Crie uma navegação lateral com as seguintes áreas:
+
+1. Dashboard.
+2. Leads e oportunidades.
+3. Pipeline comercial.
+4. Follow-ups e tarefas.
+5. Clientes.
+6. Vendas e faturamento.
+7. Relatórios.
+8. Configurações.
+
+Cada seção deverá ter funcionalidades próprias e estar conectada ao banco de dados.
+
+## MÓDULO 1 — DASHBOARD
+
+Desenvolva uma página inicial que apresente uma visão geral da operação comercial.
+
+O dashboard deverá responder rapidamente:
+
+- Quantos leads entraram?
+- Quantos estão em negociação?
+- Quantos precisam de atendimento?
+- Quantos follow-ups estão atrasados?
+- Quantas vendas foram realizadas?
+- Quanto foi contratado?
+- Quantos clientes estão próximos da renovação?
+
+### Indicadores principais
+
+Exibir cards com:
+
+1. Leads recebidos no mês.
+2. Leads qualificados.
+3. Ofertas apresentadas.
+4. Vendas realizadas.
+5. Taxa de conversão.
+6. Ticket médio.
+7. Faturamento contratado.
+8. Clientes ativos.
+
+### Gráficos
+
+Implementar:
+
+- Leads por origem.
+- Evolução de leads por mês.
+- Vendas por mês.
+- Conversão por etapa do funil.
+- Distribuição dos leads por status.
+- Motivos de perda.
+- Participação de cada canal de aquisição.
+
+Todos os indicadores devem utilizar dados reais do banco de dados.
+
+Permitir selecionar períodos:
+- Últimos 7 dias.
+- Últimos 30 dias.
+- Mês atual.
+- Últimos 90 dias.
+- Personalizado.
+
+### Área de atenção
+
+Criar uma seção chamada "Atenção comercial", destacando:
+
+- Leads sem próxima ação.
+- Follow-ups atrasados.
+- Leads sem resposta.
+- Negociações paradas.
+- Clientes próximos do vencimento.
+- Onboardings incompletos.
+
+Essa área deve funcionar como uma central de prioridades.
+
+---
+
+## MÓDULO 2 — CADASTRO E GESTÃO DE LEADS
+
+Criar uma base centralizada de leads.
+
+Cada lead deverá possuir uma página individual com todas as informações comerciais.
+
+### Campos do cadastro
+
+**Identificação:**
+- Nome completo.
+- Telefone/WhatsApp.
+- Instagram.
+- E-mail.
+- Data de entrada.
+
+**Aquisição:**
+- Origem do lead:
+  - Indicação.
+  - Instagram.
+  - Prospecção ativa.
+  - Outros.
+- Pessoa responsável pela indicação, quando aplicável.
+
+**Qualificação:**
+- Objetivo principal.
+- Dificuldade atual.
+- Situação atual de treinamento.
+- Prioridade: quente, morno ou frio.
+- Interesse na consultoria.
+- Momento de compra.
+
+**Negociação:**
+- Etapa atual do funil.
+- Plano apresentado.
+- Valor apresentado.
+- Data da apresentação.
+- Objeções identificadas.
+- Observações comerciais.
+
+**Gestão:**
+- Último contato.
+- Próxima ação.
+- Data da próxima ação.
+- Responsável.
+- Status da oportunidade.
+- Resultado final.
+
+### Objetivos possíveis
+
+Disponibilizar opções configuráveis, incluindo:
+
+- Emagrecimento.
+- Redução de gordura corporal.
+- Hipertrofia.
+- Desenvolvimento de glúteos e pernas.
+- Ganho de força.
+- Definição muscular.
+- Melhora da saúde.
+- Organização da rotina de treinamento.
+- Outros.
+
+### Funcionalidades
+
+- Criar, editar e excluir leads.
+- Pesquisar por nome ou telefone.
+- Filtrar por origem.
+- Filtrar por prioridade.
+- Filtrar por etapa comercial.
+- Filtrar por período de entrada.
+- Identificar possíveis cadastros duplicados.
+- Visualizar histórico completo.
+- Adicionar observações.
+- Registrar interações.
+- Alterar etapa do funil.
+- Converter lead em cliente.
+
+**REGRA OBRIGATÓRIA:** nenhum lead ativo poderá ficar sem uma próxima ação definida.
+
+Criar um alerta visual para oportunidades sem próxima ação.
+
+---
+
+## MÓDULO 3 — PIPELINE COMERCIAL
+
+Implementar um pipeline visual no formato Kanban.
+
+O funil deverá possuir oito etapas:
+
+### 1. AQUISIÇÃO
+Identificação de potenciais interessados através de indicações, Instagram e prospecção.
+
+### 2. CAPTAÇÃO
+Lead registrado no CRM e primeiro contato iniciado.
+
+### 3. QUALIFICAÇÃO
+Identificação dos objetivos, dificuldades, contexto e prioridade de compra.
+
+### 4. DIAGNÓSTICO
+Compreensão do problema e avaliação da adequação da consultoria à necessidade do interessado.
+
+### 5. APRESENTAÇÃO
+Apresentação da solução e dos planos comerciais.
+
+### 6. FECHAMENTO
+Negociação, esclarecimento de objeções e confirmação da contratação.
+
+### 7. ONBOARDING
+Conversão do interessado em cliente e organização do início do acompanhamento.
+
+### 8. RETENÇÃO
+Acompanhamento da experiência, satisfação e oportunidades de renovação.
+
+### Funcionalidades do Kanban
+
+Cada card deverá apresentar:
+
+- Nome do lead.
+- Origem.
+- Prioridade.
+- Objetivo principal.
+- Valor da oportunidade.
+- Último contato.
+- Próxima ação.
+- Data de follow-up.
+
+Permitir arrastar e soltar os cards entre as etapas.
+
+Ao alterar uma etapa, registrar automaticamente a movimentação no histórico.
+
+Permitir abrir o perfil completo do lead clicando no card.
+
+Criar indicadores de quantidade de oportunidades e valores financeiros por etapa.
+
+---
+
+## MÓDULO 4 — FOLLOW-UP E GESTÃO DE TAREFAS
+
+Este módulo é prioritário.
+
+O objetivo é impedir que oportunidades sejam esquecidas por falta de acompanhamento.
+
+### Cadência comercial
+
+Implementar uma cadência inicial baseada na data de apresentação da oferta:
+
+| Momento | Ação |
+|---|---|
+| Dia 0 | Apresentação da oferta |
+| Dia 2 | Esclarecimento de dúvidas |
+| Dia 5 | Retomada personalizada |
+| Dia 7 | Verificação de decisão |
+| Dia 14 | Reabertura, quando apropriado |
+
+O sistema deverá permitir:
+
+- Registrar a data da apresentação.
+- Criar os lembretes de follow-up.
+- Visualizar tarefas do dia.
+- Identificar tarefas atrasadas.
+- Marcar tarefas como concluídas.
+- Adiar uma tarefa.
+- Registrar a resposta recebida.
+- Cancelar a cadência quando não houver interesse.
+
+Os lembretes devem ser criados automaticamente a partir da apresentação da oferta, mas as mensagens devem ser enviadas manualmente pelo profissional.
+
+Não enviar mensagens automaticamente.
+
+### Central de tarefas
+
+Criar três visualizações:
+
+1. Tarefas de hoje.
+2. Tarefas atrasadas.
+3. Próximas tarefas.
+
+Cada tarefa deve estar vinculada ao respectivo lead.
+
+### Atalhos de comunicação
+
+Adicionar:
+
+- Botão para abrir conversa no WhatsApp.
+- Botão para copiar telefone.
+- Botão para copiar mensagem.
+- Botão para registrar contato realizado.
+
+Criar uma biblioteca editável de mensagens comerciais, com modelos para:
+
+- Primeiro contato.
+- Qualificação.
+- Diagnóstico.
+- Apresentação da consultoria.
+- Follow-up.
+- Tratamento de objeções.
+- Solicitação de indicação.
+
+O profissional deverá conseguir editar os modelos.
+
+**Regra de relacionamento:** se o interessado recusar a oferta, solicitar que não seja mais contatado ou demonstrar desinteresse definitivo, interromper os lembretes comerciais.
+
+---
+
+## MÓDULO 5 — GESTÃO DE NEGOCIAÇÕES E OBJEÇÕES
+
+Criar uma área para registrar as objeções identificadas durante as conversas.
+
+Categorias:
+
+- Financeira.
+- Falta de confiança.
+- Falta de clareza.
+- Falta de prioridade.
+- Momento inadequado.
+- Outras.
+
+Cada objeção deverá possuir:
+
+- Lead relacionado.
+- Data.
+- Descrição.
+- Resposta apresentada.
+- Resultado da negociação.
+
+Criar relatórios para identificar quais objeções aparecem com maior frequência.
+
+Não oferecer descontos automaticamente.
+
+O sistema deverá permitir identificar o motivo real da resistência e registrar como a negociação foi conduzida.
+
+---
+
+## MÓDULO 6 — CLIENTES E ONBOARDING
+
+Quando uma venda for confirmada, permitir converter o lead em cliente sem perder o histórico comercial.
+
+Criar uma área exclusiva de clientes.
+
+### Cadastro do cliente
+
+- Nome.
+- Telefone.
+- E-mail.
+- Instagram.
+- Plano contratado.
+- Valor contratado.
+- Data da venda.
+- Data de início.
+- Data de encerramento.
+- Situação do pagamento.
+- Status do cliente.
+- Próxima data de renovação.
+
+### Status
+
+- Ativo.
+- Onboarding pendente.
+- Próximo da renovação.
+- Encerrado.
+- Cancelado.
+
+### Checklist de onboarding
+
+Criar uma lista de tarefas:
+
+1. Registrar contratação.
+2. Confirmar pagamento.
+3. Enviar mensagem de boas-vindas.
+4. Coletar informações necessárias.
+5. Explicar o funcionamento da consultoria.
+6. Organizar o início do acompanhamento.
+7. Registrar datas importantes.
+
+Permitir marcar cada etapa como concluída.
+
+Exibir o progresso do onboarding em percentual.
+
+### Gestão de retenção
+
+Criar um painel de clientes com:
+
+- Clientes ativos.
+- Clientes próximos do vencimento.
+- Clientes com renovação pendente.
+- Renovações realizadas.
+- Contratos encerrados.
+- Cancelamentos.
+
+Permitir configurar lembretes de renovação com antecedência definida pelo usuário.
+
+O CRM deverá acompanhar o relacionamento comercial e os dados administrativos. Não deverá substituir o aplicativo de treinamento nem armazenar desnecessariamente informações clínicas ou dados sensíveis das clientes.
+
+---
+
+## MÓDULO 7 — VENDAS E FATURAMENTO
+
+Criar um módulo específico para registrar as vendas.
+
+### Planos iniciais
+
+| Plano | Valor |
+|---|---:|
+| Mensal | R$ 275,00 |
+| Trimestral | R$ 500,00 |
+
+Os planos deverão ser editáveis.
+
+### Campos de venda
+
+- Cliente.
+- Plano contratado.
+- Valor.
+- Data da contratação.
+- Forma de pagamento.
+- Status do pagamento.
+- Data de início.
+- Data de encerramento.
+- Origem do lead.
+
+### Indicadores financeiros
+
+- Faturamento contratado.
+- Vendas do mês.
+- Ticket médio.
+- Vendas por plano.
+- Vendas por canal.
+- Contratações mensais.
+- Renovações.
+
+Diferenciar claramente:
+
+- Valor contratado.
+- Valor efetivamente recebido.
+
+Não considerar automaticamente uma venda como pagamento recebido.
+
+Não implementar integração bancária ou processamento de pagamentos sem autorização e configuração específica.
+
+---
+
+## MÓDULO 8 — RELATÓRIOS E INDICADORES
+
+Criar uma central de análise comercial.
+
+### Indicadores obrigatórios
+
+**1. Leads recebidos**
+
+Quantidade de novos interessados no período.
+
+**2. Leads qualificados**
+
+Quantidade de leads que avançaram na qualificação.
+
+**3. Ofertas apresentadas**
+
+Quantidade de oportunidades que receberam uma proposta comercial.
+
+**4. Vendas realizadas**
+
+Quantidade de contratações confirmadas.
+
+**5. Taxa de conversão**
+
+Vendas realizadas ÷ leads recebidos × 100.
+
+**6. Taxa de fechamento**
+
+Vendas realizadas ÷ ofertas apresentadas × 100.
+
+**7. Ticket médio**
+
+Faturamento contratado ÷ número de vendas.
+
+**8. Motivos de perda**
+
+Distribuição dos motivos de não contratação.
+
+**9. Taxa de renovação**
+
+Renovações realizadas ÷ contratos elegíveis para renovação × 100.
+
+**10. Desempenho por canal**
+
+Comparação de leads, qualificação, ofertas e vendas provenientes de cada origem.
+
+Todos os cálculos deverão ser realizados a partir dos registros reais, respeitando os filtros de período.
+
+---
+
+# 5. METAS COMERCIAIS INICIAIS
+
+Cadastrar as seguintes metas como parâmetros editáveis.
+
+### Meta de aquisição
+
+| Canal | Participação desejada |
+|---|---:|
+| Indicações | 40% |
+| Instagram | 40% |
+| Prospecção ativa | 20% |
+
+Esses percentuais representam objetivos de diversificação dos canais, não resultados históricos.
+
+### Metas para os primeiros 30 dias
+
+| Indicador | Meta |
+|---|---:|
+| Leads recebidos | 20 |
+| Leads qualificados | 12–15 |
+| Ofertas apresentadas | 8–12 |
+| Novas vendas | 2–4 |
+| Faturamento contratado | R$ 1.000–2.000 |
+
+Apresentar as metas em um painel de progresso.
+
+Exemplo:
+
+Leads recebidos: 12/20.
+
+Ofertas apresentadas: 6/8.
+
+Vendas: 2/4.
+
+O usuário deverá conseguir alterar as metas sem modificar o código.
+
+Não tratar essas metas como previsões garantidas.
+
+---
+
+# 6. ROTINA COMERCIAL E PRODUTIVIDADE
+
+Criar uma seção de rotina comercial para organizar a execução diária.
+
+### Atividades diárias
+
+- 30 minutos para responder e qualificar leads.
+- 15 minutos para follow-ups.
+- 20 minutos para relacionamento e prospecção.
+
+### Revisão semanal
+
+Toda sexta-feira, disponibilizar uma visão consolidada para revisar:
+
+- Leads recebidos.
+- Leads qualificados.
+- Ofertas apresentadas.
+- Vendas realizadas.
+- Conversões.
+- Ticket médio.
+- Motivos de perda.
+- Renovações.
+
+Criar um botão chamado "Revisão semanal" que apresente os indicadores do período e permita registrar observações e decisões para a semana seguinte.
+
+---
+
+# 7. CONFIGURAÇÕES DO SISTEMA
+
+Criar uma área de configurações para personalizar:
+
+- Nome do negócio.
+- Dados do profissional.
+- Planos e preços.
+- Metas comerciais.
+- Canais de aquisição.
+- Etapas do funil.
+- Modelos de mensagens.
+- Categorias de objeções.
+- Motivos de perda.
+- Antecedência dos lembretes.
+- Preferências de exibição.
+
+Permitir exportar os dados comerciais em CSV.
+
+Implementar mecanismos de proteção contra exclusão acidental de informações.
+
+Respeitar a LGPD, com controle de acesso, minimização de dados e possibilidade de exclusão ou exportação dos registros.
+
+---
+
+# 8. REGRAS DE FUNCIONAMENTO E AUTOMAÇÕES
+
+Implementar as seguintes automações internas:
+
+1. Ao cadastrar um lead, registrar a data de entrada.
+2. Ao alterar a etapa, registrar a movimentação.
+3. Ao apresentar uma oferta, disponibilizar a cadência de follow-up.
+4. Ao concluir um follow-up, registrar a interação.
+5. Ao vencer um prazo, sinalizar a tarefa como atrasada.
+6. Ao confirmar uma venda, permitir converter o lead em cliente.
+7. Ao converter, preservar todo o histórico comercial.
+8. Ao cadastrar um cliente, gerar o checklist de onboarding.
+9. Ao se aproximar o vencimento, gerar um lembrete de renovação.
+10. Ao concluir uma renovação, atualizar os dados contratuais.
+11. Ao perder uma oportunidade, solicitar o motivo da perda.
+12. Ao encerrar uma oportunidade, cancelar tarefas comerciais incompatíveis com o novo status.
+
+As automações devem ser previsíveis, rastreáveis e permitir intervenção manual.
+
+Não realizar disparos automáticos de WhatsApp, e-mails ou mensagens sem integração e autorização específicas.
+
+---
+
+# 9. EXPERIÊNCIA DE UTILIZAÇÃO
+
+O CRM será utilizado diariamente pelo próprio profissional.
+
+Portanto, priorize:
+
+- Cadastro rápido de leads.
+- Poucos cliques para atualizar oportunidades.
+- Acesso rápido ao WhatsApp.
+- Visualização imediata das tarefas pendentes.
+- Histórico de conversas acessível.
+- Atualização simples das etapas.
+- Indicadores claros.
+- Navegação intuitiva.
+
+Criar uma ação de destaque chamada **"+ Novo Lead"**, disponível nas principais telas.
+
+Criar também uma ação rápida para registrar uma interação sem precisar navegar por várias páginas.
+
+O sistema deve ser utilizável por alguém que não possui conhecimentos técnicos.
+
+---
+
+# 10. SEGURANÇA E CONFIABILIDADE
+
+Implementar:
+
+- Persistência real dos dados.
+- Validação de entradas.
+- Tratamento de erros.
+- Proteção das rotas privadas.
+- Autenticação segura.
+- Controle de permissões.
+- Proteção contra operações duplicadas.
+- Registro de alterações importantes.
+- Estratégia de backup ou exportação.
+- Migrações de banco de dados quando aplicável.
+
+Não armazenar credenciais diretamente no código.
+
+Criar arquivo de exemplo de variáveis de ambiente.
+
+Não simular persistência com dados armazenados apenas em memória ou em estados temporários da interface.
+
+---
+
+# 11. TESTES E VALIDAÇÃO
+
+Antes de considerar o desenvolvimento concluído, testar:
+
+- Cadastro de leads.
+- Edição de informações.
+- Exclusão segura.
+- Pesquisa e filtros.
+- Movimentação do Kanban.
+- Criação de tarefas.
+- Cadência de follow-up.
+- Alertas de atraso.
+- Conversão de lead em cliente.
+- Preservação do histórico.
+- Registro de vendas.
+- Cálculo de indicadores.
+- Atualização das metas.
+- Checklist de onboarding.
+- Controle de renovação.
+- Exportação de dados.
+- Responsividade.
+
+Corrigir erros identificados.
+
+Não entregar apenas telas bonitas ou funcionalidades simuladas.
+
+---
+
+# 12. ORDEM DE DESENVOLVIMENTO
+
+Organize a implementação nas seguintes fases:
+
+**FASE 1 — Fundação**
+- Estrutura do projeto.
+- Banco de dados.
+- Autenticação.
+- Layout principal.
+- Navegação.
+
+**FASE 2 — Gestão comercial**
+- Cadastro de leads.
+- Perfil individual.
+- Pipeline Kanban.
+- Histórico de interações.
+
+**FASE 3 — Produtividade**
+- Follow-ups.
+- Tarefas.
+- Lembretes.
+- Modelos de mensagens.
+
+**FASE 4 — Conversão e clientes**
+- Negociações.
+- Registro de vendas.
+- Conversão de leads.
+- Onboarding.
+- Retenção.
+
+**FASE 5 — Inteligência comercial**
+- Dashboard.
+- Indicadores.
+- Gráficos.
+- Relatórios.
+- Metas.
+
+**FASE 6 — Finalização**
+- Configurações.
+- Segurança.
+- Exportação.
+- Testes.
+- Ajustes visuais.
+- Documentação.
+
+Priorize entregar primeiro um MVP realmente funcional, mas mantenha a arquitetura preparada para evoluções.
+
+---
+
+# 13. CRITÉRIOS DE ACEITAÇÃO
+
+O projeto só poderá ser considerado concluído quando:
+
+1. For possível cadastrar e gerenciar leads.
+2. O pipeline funcionar corretamente.
+3. Todas as movimentações forem registradas.
+4. O sistema controlar follow-ups e tarefas.
+5. For possível registrar uma venda.
+6. A conversão em cliente preservar os dados.
+7. O onboarding possuir checklist funcional.
+8. O controle de renovações estiver operacional.
+9. Os indicadores utilizarem dados reais.
+10. Os dados permanecerem salvos após fechar e reabrir a aplicação.
+11. A interface funcionar em desktop e dispositivos móveis.
+12. Os principais fluxos tiverem sido testados.
+
+### ENTREGA FINAL
+
+Ao concluir, apresente:
+
+- Arquitetura implementada.
+- Tecnologias utilizadas.
+- Estrutura do banco de dados.
+- Funcionalidades desenvolvidas.
+- Testes executados e resultados.
+- Instruções para executar o sistema.
+- Configurações necessárias.
+- Variáveis de ambiente.
+- Limitações ou funcionalidades que dependam de integrações externas.
+
+**DIRETRIZ FINAL:**
+
+Não transforme este projeto em um ERP complexo.
+
+Construa um CRM comercial enxuto, inteligente e funcional, projetado para uma operação individual de consultoria online.
+
+O profissional precisa abrir o sistema e saber imediatamente:
+
+- Quem precisa de atendimento?
+- Quem precisa de follow-up?
+- Quem está próximo de comprar?
+- Quem já comprou?
+- Quem precisa renovar?
+- Como está o desempenho comercial?
+
+O CRM deve funcionar como o centro de comando da operação comercial.
+
+**Desenvolva o sistema de verdade. Não entregue apenas um planejamento, wireframe, protótipo ou demonstração visual.**

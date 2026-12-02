@@ -1,0 +1,315 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  memberships   BusinessMember[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model Account {
+  id                    String   @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@index([identifier])
+}
+
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+model Business {
+  id               String @id @default(uuid())
+  name             String
+  professionalName String
+  timezone         String @default("America/Fortaleza")
+  currency         String @default("BRL")
+  locale           String @default("pt-BR")
+  version          Int    @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  members          BusinessMember[]
+  plans            Plan[]
+  channels         AcquisitionChannel[]
+  stages           PipelineStage[]
+  options          CatalogOption[]
+  targets          CommercialTarget[]
+  auditEvents      AuditEvent[]
+  contacts         Contact[]
+  opportunities    Opportunity[]
+}
+
+enum MemberRole {
+  OWNER
+}
+
+model BusinessMember {
+  id         String @id @default(uuid())
+  businessId String
+  userId     String @unique
+  role       MemberRole @default(OWNER)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user       User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@unique([businessId, userId])
+}
+
+model Plan {
+  id             String @id @default(uuid())
+  businessId     String
+  code           String
+  name           String
+  priceCents     Int
+  durationMonths Int
+  active         Boolean @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  business       Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  offers         Offer[]
+  @@unique([businessId, code])
+}
+
+model AcquisitionChannel {
+  id                  String @id @default(uuid())
+  businessId          String
+  code                String
+  name                String
+  targetPercent       Int?
+  active              Boolean @default(true)
+  business            Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  contacts            Contact[]
+  @@unique([businessId, code])
+}
+
+model PipelineStage {
+  id         String @id @default(uuid())
+  businessId String
+  code       String
+  name       String
+  position   Int
+  active     Boolean @default(true)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  opportunities Opportunity[]
+  @@unique([businessId, code])
+  @@unique([businessId, position])
+}
+
+model CatalogOption {
+  id         String @id @default(uuid())
+  businessId String
+  kind       String
+  code       String
+  label      String
+  position   Int
+  active     Boolean @default(true)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  contacts   Contact[]
+  @@unique([businessId, kind, code])
+}
+
+model CommercialTarget {
+  id         String @id @default(uuid())
+  businessId String
+  metric     String
+  minimum    Int
+  maximum    Int
+  periodDays Int @default(30)
+  startsOn   DateTime? @db.Date
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@unique([businessId, metric])
+}
+
+model AuditEvent {
+  id         String @id @default(uuid())
+  businessId String
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@index([businessId, createdAt])
+}
+
+enum OpportunityStatus {
+  OPEN
+  LOST
+  ARCHIVED
+  WON
+}
+
+enum LeadPriority {
+  HOT
+  WARM
+  COLD
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+  CANCELED
+}
+
+model Contact {
+  id               String @id @default(uuid())
+  businessId       String
+  name             String
+  phone            String?
+  phoneNormalized  String?
+  email            String?
+  instagram        String?
+  enteredAt        DateTime @default(now())
+  channelId        String
+  referrer         String?
+  objectiveId      String?
+  objectiveDetail  String?
+  difficulty       String?
+  trainingSituation String?
+  interest         String?
+  purchaseTiming   String?
+  doNotContact     Boolean @default(false)
+  archivedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  business         Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  channel          AcquisitionChannel @relation(fields: [channelId], references: [id], onDelete: Restrict)
+  objective        CatalogOption? @relation(fields: [objectiveId], references: [id], onDelete: Restrict)
+  opportunities    Opportunity[]
+  @@index([businessId, enteredAt])
+  @@index([businessId, phoneNormalized])
+  @@index([businessId, email])
+  @@index([businessId, channelId])
+}
+
+model Opportunity {
+  id          String @id @default(uuid())
+  businessId  String
+  contactId   String
+  stageId     String
+  ownerId     String
+  priority    LeadPriority @default(WARM)
+  status      OpportunityStatus @default(OPEN)
+  valueCents  Int @default(0)
+  observations String?
+  objections  String?
+  lossReason  String?
+  closedAt    DateTime?
+  version     Int @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  contact     Contact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  stage       PipelineStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  tasks       CommercialTask[]
+  events      CommercialEvent[]
+  movements   StageHistory[]
+  offers      Offer[]
+  @@index([businessId, status, stageId])
+  @@index([contactId, createdAt])
+}
+
+model CommercialTask {
+  id            String @id @default(uuid())
+  opportunityId String
+  title         String
+  dueAt         DateTime
+  status        TaskStatus @default(PENDING)
+  completedAt   DateTime?
+  canceledAt    DateTime?
+  createdAt     DateTime @default(now())
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  @@index([opportunityId, status, dueAt])
+}
+
+model CommercialEvent {
+  id            String @id @default(uuid())
+  opportunityId String
+  actorId       String
+  requestId     String @unique
+  kind          String
+  description   String
+  channel       String?
+  direction     String?
+  awaitingReply Boolean @default(false)
+  occurredAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  @@index([opportunityId, occurredAt])
+}
+
+model StageHistory {
+  id            String @id @default(uuid())
+  opportunityId String
+  fromStageId   String?
+  toStageId     String
+  fromStageName String?
+  toStageName   String
+  actorId       String
+  createdAt     DateTime @default(now())
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  @@index([opportunityId, createdAt])
+}
+
+model Offer {
+  id            String @id @default(uuid())
+  opportunityId String
+  planId        String
+  planName      String
+  valueCents    Int
+  presentedAt   DateTime
+  createdAt     DateTime @default(now())
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  plan          Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  @@index([opportunityId, presentedAt])
+}
