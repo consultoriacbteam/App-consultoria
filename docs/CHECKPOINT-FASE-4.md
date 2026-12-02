@@ -6,7 +6,7 @@ Data: 02/12/2026, America/Fortaleza. Aprovação explícita recebida após o rel
 
 Mensagem do commit de implementação: `feat: conclui Fase 4 - vendas clientes onboarding e retencao`.
 
-Identificador do commit: a registrar após sua criação, em atualização documental subsequente.
+Identificador do commit: `346ab3477bbd0e2f49b05044fcfc8225fff3794a` (abreviado: `346ab34`). Esta referência foi registrada em atualização documental subsequente para preservar o identificador do commit de implementação.
 
 Base preservada: `d11ff18` (Fase 3). Nenhuma funcionalidade foi modificada durante este fechamento: foram revisados e versionados os arquivos da entrega aprovada, com atualização de documentação. A Fase 5 permanece não iniciada, aguardando o prompt correspondente.
 
