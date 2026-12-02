@@ -1,12 +1,12 @@
 # Consultoria CRM
 
-Aplicação comercial para uma consultoria online de treinamento. Implementação organizada por fases. A entrega atual inclui **Fundação, Gestão comercial, Produtividade e Vendas/Clientes (fases 1 a 4)**. Indicadores avançados continuam nas fases seguintes.
+Aplicação comercial para uma consultoria online de treinamento. Implementação organizada por fases. A entrega atual inclui **Fundação, Gestão comercial, Produtividade, Vendas/Clientes e Inteligência comercial (fases 1 a 5)**. A Fase 5 foi aprovada. O fechamento e a referência do commit estão em [docs/CHECKPOINT-FASE-5.md](docs/CHECKPOINT-FASE-5.md). A Fase 6 aguarda seu prompt específico de implementação.
 
-A Fase 4 foi aprovada. Consulte [docs/FASE-4.md](docs/FASE-4.md) para a implementação e [docs/CHECKPOINT-FASE-4.md](docs/CHECKPOINT-FASE-4.md) para o fechamento, regressões, integridade do banco e identificador do commit. A Fase 5 aguarda o prompt correspondente. Restauração isolada de backup, teste em aparelho móvel físico e preparação para publicação segura estão previstos na Fase 6.
+A Fase 4 foi aprovada. Consulte [docs/FASE-4.md](docs/FASE-4.md) para a implementação e [docs/CHECKPOINT-FASE-4.md](docs/CHECKPOINT-FASE-4.md) para o fechamento, regressões, integridade do banco e identificador do commit. A Fase 5 está documentada em [docs/FASE-5.md](docs/FASE-5.md), incluindo fórmulas, filtros, evidências, alterações no banco e validação. Restauração isolada de backup, teste em aparelho móvel físico e preparação para publicação segura estão previstos na Fase 6.
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS, PostgreSQL 17, Prisma 7 e Better Auth. Prisma 7 foi fixado por compatibilidade com o adaptador do Better Auth. Dependências exatas no `package-lock.json`.
+Next.js 16, React 19, TypeScript, Tailwind CSS, PostgreSQL 17, Prisma 7, Better Auth e Recharts. Prisma 7 foi fixado por compatibilidade com o adaptador do Better Auth. Dependências exatas no `package-lock.json`.
 
 ## Execução local (Windows)
 
@@ -46,7 +46,7 @@ O pacote de inicialização do PostgreSQL tem sufixo beta na versão; o binário
 - Primeiro acesso protegido por token de uso único lógico, serializado no banco.
 - Senhas com hash da biblioteca, sessão persistente, cadastro público desativado e limite de tentativas.
 - Autorização no servidor, vinculando conta e negócio.
-- Layout e oito entradas de navegação; módulos futuros explicitamente identificados.
+- Layout responsivo e navegação entre módulos operacionais, relatórios, metas e revisão semanal.
 - Dados básicos do negócio editáveis, persistidos com auditoria e controle de concorrência.
 - Planos, etapas, origens, objetivos, categorias de objeções e metas iniciais reais.
 - Valores BRL, datas pt-BR e fuso America/Fortaleza.
@@ -77,6 +77,17 @@ Na edição, uma nova apresentação cria outro registro de oferta, preservando 
 
 Detalhes, regras financeiras, backup anterior à migração e matriz de validação estão em `docs/FASE-4.md`.
 
+## Dashboard e inteligência — Fase 5
+
+- `/dashboard` e `/relatorios`: visão executiva, prioridades, aquisição/conversão, finanças, clientes/retenção e metas. Reutilizam a produtividade diária existente.
+- Filtros de período, canal, plano e tipo, conforme a natureza do indicador; corte em Fortaleza.
+- Coortes, histórico do funil, objeções/perdas, gráficos e acesso aos registros de cada cálculo.
+- `/metas`: metas por período/canal com versões preservadas e simulador separado dos resultados reais.
+- `/revisao-semanal`: diagnóstico manual com indicadores, comparação e evidências imutáveis.
+- Sem dados demonstrativos no banco operacional, previsões arbitrárias ou serviços externos de IA.
+
+Consulte [FASE-5.md](docs/FASE-5.md) antes de interpretar métricas: razão do período pode exceder 100%; saldo não é inadimplência; equivalente mensal não é receita recorrente garantida.
+
 ## Banco e migrações
 
 As migrações estão em `prisma/migrations`. Use `npm run db:migrate` para aplicar migrações existentes. Alterações futuras no schema devem gerar uma nova migração, revisada antes de aplicação. Não use `db push` no banco operacional.
@@ -96,6 +107,7 @@ npm run test:restart
 npm run test:commercial
 npm run test:productivity
 npm run test:clients
+npm run test:intelligence
 ```
 
 Os testes de navegador utilizam banco isolado `crm_e2e`, no mesmo PostgreSQL local, e nunca devem apontar para o banco operacional. Leia `tests/e2e` e a configuração antes de executá-los em outro ambiente.
@@ -116,4 +128,4 @@ Exportação CSV, rotinas operacionais de backup/restauração e integrações s
 
 ## Evolução
 
-Consulte `docs/FASES.md`, `docs/FASE-2.md`, `docs/FASE-3.md`, `docs/FASE-4.md` e `docs/requisitos-originais.txt`. O CRM completo só será considerado entregue após as seis fases e os critérios de aceitação do prompt.
+Consulte `docs/FASES.md`, `docs/FASE-2.md`, `docs/FASE-3.md`, `docs/FASE-4.md`, `docs/FASE-5.md` e `docs/requisitos-originais.txt`. O CRM completo só será considerado entregue após as seis fases e os critérios de aceitação do prompt.

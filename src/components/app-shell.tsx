@@ -15,6 +15,8 @@ const navigation = [
   { href: "/clientes", label: "Clientes", icon: UserRoundCheck },
   { href: "/vendas", label: "Vendas e faturamento", icon: Wallet },
   { href: "/relatorios", label: "Relatórios", icon: ChartNoAxesCombined },
+  { href: "/metas", label: "Metas e simulador", icon: ChartNoAxesCombined },
+  { href: "/revisao-semanal", label: "Revisão semanal", icon: ListTodo },
   { href: "/configuracoes", label: "Configurações", icon: Settings2 },
 ];
 

@@ -14,6 +14,7 @@ export default defineConfig({
     { name: "commercial", testMatch: /commercial\.spec\.ts/, dependencies: ["foundation"] },
     { name: "productivity", testMatch: /productivity\.spec\.ts/, dependencies: ["commercial"] },
     { name: "clients", testMatch: /clients\.spec\.ts/, dependencies: ["productivity"] },
+    { name: "intelligence", testMatch: /intelligence\.spec\.ts/, dependencies: ["clients"] },
   ],
   use: {
     actionTimeout: 15_000,

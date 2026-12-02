@@ -14,6 +14,7 @@ await sql.query('DELETE FROM "RateLimit"');
 assert.equal((await sql.query('SELECT name FROM "Business"')).rows[0].name, "Consultoria Atualizada");
 const commercial = (await sql.query('SELECT id FROM "Contact" WHERE name=$1', ["Marina Teste Atualizada"])).rows[0];
 const phase4 = (await sql.query('SELECT c.id FROM "Contract" c JOIN "Client" cl ON cl.id=c."clientId" JOIN "Contact" ct ON ct.id=cl."contactId" WHERE ct.name=$1 AND c."previousId" IS NULL', ["Cliente Jornada Fase 4"])).rows[0];
+const phase5 = (await sql.query('SELECT id FROM "WeeklyReview" ORDER BY "createdAt" LIMIT 1')).rows[0];
 await sql.end();
 const origin = "http://localhost:3101";
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3101"], {
@@ -60,6 +61,12 @@ try {
   assert(contractHtml.includes("Parcialmente estornado"));
   assert(contractHtml.includes("7/7") || /7<!-- -->\/7/.test(contractHtml));
   assert(contractHtml.includes("Renovação confirmada"));
+  assert(phase5, "O E2E da Fase 5 precisa ter salvo a revisão.");
+  const goals = await fetch(`${origin}/metas`, {headers:{Cookie:cookie}});
+  assert.equal(goals.status,200);assert((await goals.text()).includes("Meta E2E Fase 5"));
+  const weekly = await fetch(`${origin}/revisao-semanal/${phase5.id}`, {headers:{Cookie:cookie}});
+  assert.equal(weekly.status,200);assert((await weekly.text()).includes("Cadência e acompanhamento"));
+  console.log("Fase 5 persistida: metas, versões e revisão com indicadores preservados após reiniciar.");
   console.log("Fase 4 persistida: contrato, recebimentos, estorno, onboarding e vínculo de renovação recuperados após reiniciar.");
   console.log("Persistência confirmada: novo processo autenticou a conta e recuperou negócio, histórico comercial, tarefas concluídas, rotina diária e modelos arquivados do PostgreSQL.");
 } finally { app.kill(); }

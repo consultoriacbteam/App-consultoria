@@ -1,0 +1,7 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requireOwner } from '@/server/auth/session';
+import { reportFor } from '@/modules/intelligence/report';
+import { EvidenceList,metricValue,queryString } from '@/modules/intelligence/components/common';
+import type { Filters } from '@/modules/intelligence/period';
+export default async function Records({searchParams}:{searchParams:Promise<Filters&{metric?:string}>}){const {business}=await requireOwner();const {metric,...filters}=await searchParams;let r;try{r=await reportFor(business.id,filters,business.renewalDays);}catch{return <p role="alert">Filtros inválidos. <Link href="/relatorios">Voltar aos relatórios</Link></p>;}const m=r.current.metrics[metric||''];if(!m)notFound();return <><div className="page-heading"><div><h1>{m.label}</h1><p>{m.position?'Posição atual':r.current.period} · corte {new Date(r.current.cutoff).toLocaleString('pt-BR',{timeZone:'America/Fortaleza'})}</p></div><Link href={`/relatorios?${queryString(filters)}`} className="button secondary">Voltar ao relatório</Link></div><section className="panel intelligence-panel"><h2>{metricValue(m)}</h2><p>{m.explanation}</p><EvidenceList rows={m.records} title={m.base?'Numerador':'Registros do resultado'}/>{m.base&&<EvidenceList rows={m.base} title="Denominador"/>}<p>Os registros são recalculados ao abrir esta página. Para preservar um diagnóstico, salve uma revisão semanal.</p></section></>;}

@@ -2,7 +2,7 @@
 
 O prompt principal foi preservado em `docs/requisitos-originais.txt`.
 
-Status em 02/12/2026: Fases 1 a 4 concluídas e aprovadas. Fechamento e referência do commit da Fase 4 em `CHECKPOINT-FASE-4.md`; implementação em `FASE-4.md`. Fase 5 não iniciada, aguardando o prompt correspondente do responsável pelo projeto.
+Status em 02/12/2026: Fases 1 a 4 concluídas e aprovadas. Fechamento e referência do commit da Fase 4 em `CHECKPOINT-FASE-4.md`; implementação em `FASE-4.md`. Fase 5 implementada, validada e aprovada. Detalhes em `FASE-5.md`; fechamento e referência do commit em `CHECKPOINT-FASE-5.md`. A Fase 6 aguarda o prompt específico de implementação.
 
 ## Fase 1 — Fundação
 
@@ -14,7 +14,7 @@ Contatos e oportunidades separados; cadastro com todos os campos do prompt, pesq
 
 ## Fase 3 — Produtividade
 
-Central de tarefas (hoje, atrasadas, próximas e concluídas), cadência a partir da apresentação efetiva da oferta: D0 como evento; D2, D5 e D7 como tarefas; D14 condicional. Dias corridos em Fortaleza. Cancelamento por recusa/desinteresse; restrição no contato quando pedir para não ser contatado. Modelos editáveis nas dez categorias detalhadas na solicitação da Fase 3, comunicação manual, atalhos de WhatsApp/copiar telefone/copiar mensagem/registrar interação. Rotina diária de 30, 15 e 20 minutos. Dashboard de produtividade diário; revisão consolidada semanal permanece na Fase 5. Implementação e validação documentadas em `FASE-3.md`.
+Central de tarefas (hoje, atrasadas, próximas e concluídas), cadência a partir da apresentação efetiva da oferta: D0 como evento; D2, D5 e D7 como tarefas; D14 condicional. Dias corridos em Fortaleza. Cancelamento por recusa/desinteresse; restrição no contato quando pedir para não ser contatado. Modelos editáveis nas dez categorias detalhadas na solicitação da Fase 3, comunicação manual, atalhos de WhatsApp/copiar telefone/copiar mensagem/registrar interação. Rotina diária de 30, 15 e 20 minutos. Dashboard de produtividade diário; revisão consolidada semanal integrada na Fase 5. Implementação e validação documentadas em `FASE-3.md`.
 
 ## Fase 4 — Conversão e clientes
 
@@ -22,7 +22,7 @@ Objeções, motivos de perda, venda/contrato separado de recebimento, conversão
 
 ## Fase 5 — Inteligência comercial
 
-Oito cards e sete gráficos do dashboard, central de atenção e todos os dez indicadores obrigatórios. Períodos de 7/30/90 dias, mês atual e personalizado. Metas em faixas, por período e canal. Revisão semanal de sexta-feira com observações e decisões. Conversão do período mantém vendas/leads; explicitar possível >100% por vendas de leads antigos. Renovação por coorte de contratos elegíveis com término no período, incluindo renovação antecipada. Histórico para conversão por etapa; sem divisão por zero.
+Escopo ampliado pelo prompt específico: seis áreas do dashboard, filtros temporais/canal/plano/tipo, coortes, funil histórico, finanças, retenção, objeções/perdas e prioridades. Metas versionadas, simulador separado, revisão semanal com snapshot imutável e diagnóstico por regras explícitas. Cálculos sobre o banco existente, autorização por negócio, precisão monetária e evidências individuais. Regras completas, testes e limitações em `FASE-5.md`. Entrega aprovada; fechamento documentado em `CHECKPOINT-FASE-5.md`.
 
 ## Fase 6 — Finalização
 

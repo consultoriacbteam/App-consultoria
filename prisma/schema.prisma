@@ -92,6 +92,7 @@ model Business {
   routineChecks    RoutineCheck[]
   renewalDays      Int @default(7)
   clients          Client[]
+  weeklyReviews    WeeklyReview[]
 }
 
 enum MemberRole {
@@ -171,8 +172,15 @@ model CommercialTarget {
   maximum    Int
   periodDays Int @default(30)
   startsOn   DateTime? @db.Date
+  endsOn     DateTime? @db.Date
+  channelId  String?
+  title      String?
+  supersedesId String? @unique
+  createdAt  DateTime @default(now())
+  previous   CommercialTarget? @relation("TargetRevisions", fields: [supersedesId], references: [id], onDelete: Restrict)
+  revision   CommercialTarget? @relation("TargetRevisions")
   business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  @@unique([businessId, metric])
+  @@index([businessId, startsOn, endsOn])
 }
 
 model AuditEvent {
@@ -237,6 +245,7 @@ model Contact {
   @@index([businessId, phoneNormalized])
   @@index([businessId, email])
   @@index([businessId, channelId])
+  @@index([businessId, createdAt])
 }
 
 model Opportunity {
@@ -327,6 +336,7 @@ model StageHistory {
   createdAt     DateTime @default(now())
   opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
   @@index([opportunityId, createdAt])
+  @@index([createdAt, toStageId])
 }
 
 model Offer {
@@ -424,6 +434,8 @@ model Contract {
   payments Payment[]
   tasks CommercialTask[]
   @@index([clientId, endsAt])
+  @@index([contractedAt, planId])
+  @@index([endsAt, canceledAt])
 }
 
 model Sale {
@@ -449,4 +461,18 @@ model Payment {
   createdAt DateTime @default(now())
   contract Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
   @@index([contractId, receivedAt])
+  @@index([receivedAt, kind])
+}
+
+model WeeklyReview {
+  id String @id @default(uuid())
+  businessId String
+  startsOn DateTime @db.Date
+  endsOn DateTime @db.Date
+  snapshot Json
+  notes Json
+  actorId String
+  createdAt DateTime @default(now())
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@unique([businessId, startsOn])
 }

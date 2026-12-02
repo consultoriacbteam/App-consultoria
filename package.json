@@ -20,7 +20,8 @@
     "test:clients": "tsx scripts/verify-clients.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:intelligence": "tsx scripts/verify-intelligence.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
@@ -34,6 +35,8 @@
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3",
     "server-only": "0.0.1",
     "zod": "4.6.7"
   },
