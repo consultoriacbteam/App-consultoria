@@ -6,7 +6,7 @@ Data: 02/12/2026, America/Fortaleza. Aprovação explícita recebida após o rel
 
 Mensagem autorizada: `feat: conclui Fase 5 - dashboard e inteligencia comercial`.
 
-Base preservada: `5e71cc9`, documentação do fechamento da Fase 4. A referência completa do commit de implementação será registrada em atualização documental subsequente, sem alterar esse commit.
+Base preservada: `5e71cc9`, documentação do fechamento da Fase 4. Commit de implementação: `531aff11becdd3c42cd4bfd0764062bc9d05dafc` (abreviado: `531aff1`). A referência foi registrada em atualização documental subsequente para preservar o identificador do commit de implementação.
 
 Nenhuma funcionalidade foi alterada durante este fechamento. Foram revisados os arquivos da entrega aprovada, repetidos os testes e atualizada a documentação. A Fase 6 permanece não iniciada, aguardando seu prompt específico de implementação.
 
@@ -14,7 +14,7 @@ Nenhuma funcionalidade foi alterada durante este fechamento. Foram revisados os 
 
 Revisados os arquivos modificados e novos: módulos de inteligência, integração às telas existentes, schema/migração, dependências, testes, scripts e documentação. O escopo preserva as funcionalidades aprovadas das fases anteriores.
 
-A verificação de conteúdo comparou os arquivos candidatos ao versionamento com os valores dos segredos do ambiente e de identificação existentes no banco operacional, sem expor esses valores nos resultados. Nenhuma credencial operacional, chave privada, backup ou arquivo sensível foi encontrado para inclusão. A coincidência com o texto institucional genérico do login foi examinada separadamente e confirmada como conteúdo idêntico ao já versionado, sem alteração nesta fase.
+A verificação de conteúdo examinou 155 arquivos rastreados/candidatos ao versionamento e comparou seu conteúdo com os valores dos segredos do ambiente e de identificação existentes no banco operacional, sem expor esses valores nos resultados. Nenhuma credencial operacional, chave privada, backup ou arquivo sensível foi encontrado para inclusão. A coincidência com o texto institucional genérico do login foi examinada separadamente e confirmada como conteúdo idêntico ao já versionado, sem alteração nesta fase.
 
 `.env`, banco PostgreSQL, backups, metadados, logs, capturas, resultados de testes e artefatos de build permanecem ignorados pelo Git. `.env.example` contém somente placeholders. Os testes versionados contêm dados sintéticos e credenciais fictícias usados exclusivamente em `crm_e2e`.
 
